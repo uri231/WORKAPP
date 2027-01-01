@@ -65,7 +65,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 180px auto;
+      grid-template-columns: 1fr 200px auto;
       gap: 10px;
     }
 
@@ -83,10 +83,46 @@
       font-size: 0.95rem;
       outline: none;
       width: 100%;
+      background: #fff;
     }
 
     input:focus {
       border-color: var(--primary);
+    }
+
+    /* התאמת שדה התאריך לעברית במקום מ"מ */
+    .date-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .date-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      height: 100%;
+    }
+
+    .date-display.has-value {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .date-wrapper input[type="date"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
     }
 
     button {
@@ -278,7 +314,15 @@
     <div class="card">
       <form id="taskForm" class="form-grid">
         <input type="text" id="taskTitle" placeholder="שם המטלה / מבחן (לדוגמה: סמינריון)" required />
-        <input type="date" id="taskDate" required />
+        
+        <div class="date-wrapper" onclick="openDatePicker()">
+          <div id="dateDisplay" class="date-display">
+            <span>יום/חודש/שנה</span>
+            <span>📅</span>
+          </div>
+          <input type="date" id="taskDate" required />
+        </div>
+
         <button type="submit" class="btn-primary">+ הוסף מטלה</button>
       </form>
     </div>
@@ -303,6 +347,30 @@
         ]
       }
     ];
+
+    const dateInput = document.getElementById("taskDate");
+    const dateDisplay = document.getElementById("dateDisplay");
+
+    function openDatePicker() {
+      if (typeof dateInput.showPicker === "function") {
+        dateInput.showPicker();
+      } else {
+        dateInput.focus();
+        dateInput.click();
+      }
+    }
+
+    dateInput.addEventListener("change", updateDateDisplay);
+
+    function updateDateDisplay() {
+      if (dateInput.value) {
+        dateDisplay.innerHTML = `<span>${formatDate(dateInput.value)}</span><span>📅</span>`;
+        dateDisplay.classList.add("has-value");
+      } else {
+        dateDisplay.innerHTML = `<span>יום/חודש/שנה</span><span>📅</span>`;
+        dateDisplay.classList.remove("has-value");
+      }
+    }
 
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
@@ -396,7 +464,6 @@
     document.getElementById("taskForm").addEventListener("submit", function(e) {
       e.preventDefault();
       const titleInput = document.getElementById("taskTitle");
-      const dateInput = document.getElementById("taskDate");
 
       tasks.push({
         id: Date.now(),
@@ -408,6 +475,7 @@
 
       titleInput.value = "";
       dateInput.value = "";
+      updateDateDisplay();
       save();
       render();
     });
